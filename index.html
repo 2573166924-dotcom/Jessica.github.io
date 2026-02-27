@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jessica 的数字生命</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --coral: #FF6B6B;
+    --peach: #FFB347;
+    --warm-yellow: #FFE66D;
+    --sage: #A8D8A8;
+    --sky: #88D8FF;
+    --lavender: #C9B1FF;
+    --cream: #FFF9F0;
+    --warm-brown: #3D2B1F;
+    --mid-brown: #7A5C4F;
+    --light-brown: #C4A882;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--cream);
+    color: var(--warm-brown);
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--cream); }
+  ::-webkit-scrollbar-thumb { background: var(--light-brown); border-radius: 3px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 18px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,249,240,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(196,168,130,0.2);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--warm-brown);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-logo span {
+    color: var(--coral);
+    font-style: italic;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--mid-brown);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    position: relative;
+    transition: color 0.3s;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0;
+    width: 0; height: 2px;
+    background: var(--coral);
+    border-radius: 1px;
+    transition: width 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--coral); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .blob-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, var(--peach), var(--coral));
+    top: -100px; right: -100px;
+    animation: floatBlob 8s ease-in-out infinite;
+  }
+
+  .blob-2 {
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, var(--warm-yellow), var(--sage));
+    bottom: 50px; left: -80px;
+    animation: floatBlob 10s ease-in-out infinite reverse;
+  }
+
+  .blob-3 {
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, var(--lavender), var(--sky));
+    top: 40%; left: 40%;
+    animation: floatBlob 12s ease-in-out infinite 2s;
+  }
+
+  @keyframes floatBlob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(20px, -30px) scale(1.05); }
+    66% { transform: translate(-15px, 20px) scale(0.97); }
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 60px 80px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,107,107,0.1);
+    border: 1px solid rgba(255,107,107,0.3);
+    color: var(--coral);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 32px;
+    width: fit-content;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-tag .dot {
+    width: 7px; height: 7px;
+    background: var(--coral);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  .hero-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(38px, 5vw, 64px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+
+  .hero-title .highlight {
+    background: linear-gradient(135deg, var(--coral), var(--peach));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-title .eng {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.85em;
+  }
+
+  .hero-desc {
+    font-size: 16px;
+    line-height: 1.9;
+    color: var(--mid-brown);
+    max-width: 440px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 16px;
+    animation: fadeUp 0.8s ease 0.3s both;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--coral), var(--peach));
+    color: white;
+    padding: 14px 32px;
+    border-radius: 100px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(255,107,107,0.35);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(255,107,107,0.45);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--warm-brown);
+    padding: 14px 32px;
+    border-radius: 100px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    border: 1.5px solid var(--light-brown);
+    transition: all 0.3s;
+  }
+
+  .btn-secondary:hover {
+    background: var(--warm-brown);
+    color: var(--cream);
+    border-color: var(--warm-brown);
+    transform: translateY(-3px);
+  }
+
+  .hero-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 0.8s ease 0.4s both;
+  }
+
+  .avatar-wrap {
+    position: relative;
+    width: 360px;
+    height: 360px;
+  }
+
+  .avatar-ring {
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255,107,107,0.3);
+    animation: spin 20s linear infinite;
+  }
+
+  .avatar-ring::before {
+    content: '✦';
+    position: absolute;
+    top: -12px; left: 50%;
+    transform: translateX(-50%);
+    color: var(--coral);
+    font-size: 18px;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .avatar-circle {
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FFE4D6 0%, #FFD4C2 40%, #FBBFA8 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 140px;
+    box-shadow: 0 30px 60px rgba(255,107,107,0.2), 0 10px 30px rgba(0,0,0,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .avatar-circle::after {
+    content: '';
+    position: absolute;
+    top: -30%; left: -30%;
+    width: 60%; height: 60%;
+    background: rgba(255,255,255,0.4);
+    border-radius: 50%;
+    filter: blur(20px);
+  }
+
+  .floating-badges {
+    position: absolute;
+    inset: 0;
+  }
+
+  .badge {
+    position: absolute;
+    background: white;
+    border-radius: 100px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    white-space: nowrap;
+    animation: floatBadge 4s ease-in-out infinite;
+  }
+
+  .badge-1 { top: 10%; right: -20px; animation-delay: 0s; color: var(--coral); }
+  .badge-2 { bottom: 20%; right: -30px; animation-delay: 1s; color: #7B68EE; }
+  .badge-3 { top: 30%; left: -30px; animation-delay: 2s; color: #2ECC71; }
+  .badge-4 { bottom: 10%; left: -10px; animation-delay: 1.5s; color: var(--peach); }
+
+  @keyframes floatBadge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION BASE ── */
+  section {
+    padding: 100px 80px;
+    position: relative;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+
+  .section-label {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--warm-brown);
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--coral);
+  }
+
+  /* ── ABOUT ── */
+  .about {
+    background: white;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .about-text h3 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--warm-brown);
+  }
+
+  .about-text p {
+    font-size: 16px;
+    line-height: 2;
+    color: var(--mid-brown);
+    margin-bottom: 16px;
+  }
+
+  .about-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .tag {
+    padding: 8px 18px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .tag-coral { background: rgba(255,107,107,0.1); color: var(--coral); }
+  .tag-peach { background: rgba(255,179,71,0.1); color: #E08000; }
+  .tag-sage { background: rgba(168,216,168,0.2); color: #3A8A3A; }
+  .tag-lavender { background: rgba(201,177,255,0.2); color: #7B5EA7; }
+  .tag-sky { background: rgba(136,216,255,0.2); color: #0080BB; }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .stat-card {
+    background: var(--cream);
+    border-radius: 20px;
+    padding: 28px;
+    text-align: center;
+    border: 1px solid rgba(196,168,130,0.2);
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(255,107,107,0.05));
+    pointer-events: none;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+  }
+
+  .stat-icon { font-size: 36px; margin-bottom: 12px; }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--coral);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--mid-brown);
+  }
+
+  /* ── TOPICS ── */
+  .topics { background: var(--cream); }
+
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .topic-card {
+    border-radius: 24px;
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+  }
+
+  .topic-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 24px 48px rgba(0,0,0,0.12);
+  }
+
+  .topic-card-1 { background: linear-gradient(135deg, #FFF0E0, #FFD9C0); }
+  .topic-card-2 { background: linear-gradient(135deg, #E8F4FF, #C8E8FF); }
+  .topic-card-3 { background: linear-gradient(135deg, #F0F8EE, #D4EDD0); }
+
+  .topic-icon { font-size: 52px; margin-bottom: 20px; display: block; }
+
+  .topic-card h3 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--warm-brown);
+  }
+
+  .topic-card p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--mid-brown);
+    margin-bottom: 24px;
+  }
+
+  .topic-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .kw {
+    background: rgba(255,255,255,0.7);
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    color: var(--warm-brown);
+    font-weight: 500;
+  }
+
+  .topic-deco {
+    position: absolute;
+    font-size: 120px;
+    opacity: 0.08;
+    right: -20px;
+    bottom: -20px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  /* ── BLOG ── */
+  .blog { background: white; }
+
+  .blog-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto 48px;
+  }
+
+  .post-card {
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(196,168,130,0.15);
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+    background: var(--cream);
+  }
+
+  .post-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  }
+
+  .post-card.featured { grid-row: 1 / 3; }
+
+  .post-thumb {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 72px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .post-card.featured .post-thumb { height: 280px; font-size: 100px; }
+
+  .thumb-ai { background: linear-gradient(135deg, #FFE4D6, #FFB4A0); }
+  .thumb-tech { background: linear-gradient(135deg, #D4E8FF, #A8CFFF); }
+  .thumb-phil { background: linear-gradient(135deg, #E8F5E4, #C0DDB8); }
+  .thumb-life { background: linear-gradient(135deg, #FFF3D0, #FFD980); }
+  .thumb-hr { background: linear-gradient(135deg, #F0E4FF, #D4B8FF); }
+
+  .post-body { padding: 24px; }
+
+  .post-cat {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 10px;
+  }
+
+  .post-card.featured .post-body { padding: 32px; }
+
+  .post-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--warm-brown);
+    margin-bottom: 10px;
+  }
+
+  .post-card.featured .post-title { font-size: 22px; }
+
+  .post-excerpt {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--mid-brown);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .post-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--light-brown);
+  }
+
+  .post-meta .divider { opacity: 0.4; }
+
+  .blog-cta {
+    text-align: center;
+  }
+
+  /* ── NEWSLETTER ── */
+  .newsletter {
+    background: linear-gradient(135deg, var(--warm-brown) 0%, #5C3D2E 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .newsletter::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(255,107,107,0.15), transparent 70%);
+    top: -200px; right: -200px;
+    pointer-events: none;
+  }
+
+  .newsletter-inner {
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .newsletter-emoji { font-size: 56px; margin-bottom: 24px; }
+
+  .newsletter h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 14px;
+  }
+
+  .newsletter p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 40px;
+  }
+
+  .subscribe-form {
+    display: flex;
+    gap: 12px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .subscribe-form input {
+    flex: 1;
+    padding: 16px 24px;
+    border-radius: 100px;
+    border: none;
+    background: rgba(255,255,255,0.12);
+    color: white;
+    font-size: 15px;
+    font-family: 'Noto Sans SC', sans-serif;
+    outline: none;
+    transition: background 0.3s;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .subscribe-form input::placeholder { color: rgba(255,255,255,0.45); }
+  .subscribe-form input:focus { background: rgba(255,255,255,0.2); }
+
+  .subscribe-form button {
+    padding: 16px 32px;
+    border-radius: 100px;
+    border: none;
+    background: linear-gradient(135deg, var(--coral), var(--peach));
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Noto Sans SC', sans-serif;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(255,107,107,0.4);
+  }
+
+  .subscribe-form button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(255,107,107,0.5);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--warm-brown);
+    color: rgba(255,255,255,0.6);
+    padding: 40px 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+  }
+
+  footer .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: white;
+    font-style: italic;
+  }
+
+  footer .footer-logo span { color: var(--coral); }
+
+  footer .footer-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+
+  footer .footer-links a {
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  footer .footer-links a:hover { color: var(--coral); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 70px 24px; }
+    .hero { grid-template-columns: 1fr; padding: 120px 24px 60px; }
+    .hero-right { display: none; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .topics-grid { grid-template-columns: 1fr; }
+    .blog-grid { grid-template-columns: 1fr; }
+    .post-card.featured { grid-row: auto; }
+    footer { flex-direction: column; gap: 20px; padding: 32px 24px; text-align: center; }
+    .subscribe-form { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo"><span>Jessica</span> 的数字生命</a>
+  <ul class="nav-links">
+    <li><a href="#about">关于我</a></li>
+    <li><a href="#topics">内容方向</a></li>
+    <li><a href="#blog">近期文章</a></li>
+    <li><a href="#newsletter">订阅</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-blob blob-1"></div>
+  <div class="hero-bg-blob blob-2"></div>
+  <div class="hero-bg-blob blob-3"></div>
+
+  <div class="hero-left">
+    <div class="hero-tag">
+      <span class="dot"></span>
+      互联网招聘 HR · AI 探索者
+    </div>
+    <h1 class="hero-title">
+      你好，我是<br>
+      <span class="highlight eng">Jessica</span><br>
+      这里是我的<br>数字生命
+    </h1>
+    <p class="hero-desc">
+      在这里，我分享大模型前沿动态、科技行业观察，以及一个 HR 眼中的人、技术与哲学思考。<br>
+      愿每一次阅读，都能带来一点点新的震动。
+    </p>
+    <div class="hero-btns">
+      <a href="#blog" class="btn-primary">开始阅读 ✦</a>
+      <a href="#about" class="btn-secondary">了解我</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="avatar-wrap">
+      <div class="avatar-ring"></div>
+      <div class="avatar-circle">🌸</div>
+      <div class="floating-badges">
+        <div class="badge badge-1">🤖 大模型</div>
+        <div class="badge badge-2">💡 哲学思考</div>
+        <div class="badge badge-3">🌐 科技动态</div>
+        <div class="badge badge-4">👩‍💼 HR 视角</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="section-header reveal">
+    <span class="section-label">About Me</span>
+    <h2 class="section-title">一个 HR，<em>走进 AI 深处</em></h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <h3>嗨，我是 Jessica 👋</h3>
+      <p>
+        我在互联网大厂做招聘 HR，每天和人打交道——从工程师到产品，从应届生到行业大佬。这份工作让我比大多数人更早感受到 AI 浪潮对职场的冲击。
+      </p>
+      <p>
+        于是我开始系统学习大模型知识，研究 AI 如何重塑人才市场，也开始思考更宏观的问题：人究竟是什么？技术的边界在哪里？我们该如何与智能共存？
+      </p>
+      <p>
+        这个网站是我的数字日记本，记录学习、思考、与偶尔的顿悟。
+      </p>
+      <div class="about-tags">
+        <span class="tag tag-coral">大模型研究</span>
+        <span class="tag tag-peach">AI × 职场</span>
+        <span class="tag tag-sage">哲学爱好者</span>
+        <span class="tag tag-lavender">终身学习者</span>
+        <span class="tag tag-sky">互联网观察</span>
+      </div>
+    </div>
+    <div class="about-stats reveal">
+      <div class="stat-card">
+        <div class="stat-icon">📝</div>
+        <div class="stat-num">50+</div>
+        <div class="stat-label">原创文章</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🤖</div>
+        <div class="stat-num">30+</div>
+        <div class="stat-label">模型测评</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💼</div>
+        <div class="stat-num">8年</div>
+        <div class="stat-label">HR 从业经验</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🌱</div>
+        <div class="stat-num">∞</div>
+        <div class="stat-label">好奇心</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOPICS -->
+<section class="topics" id="topics">
+  <div class="section-header reveal">
+    <span class="section-label">Content</span>
+    <h2 class="section-title">我写什么？</h2>
+  </div>
+  <div class="topics-grid">
+    <div class="topic-card topic-card-1 reveal">
+      <span class="topic-icon">🧠</span>
+      <h3>大模型前沿</h3>
+      <p>追踪 GPT、Claude、Gemini 等最新进展，用 HR 的人性视角解读 AI 技术。拒绝堆砌术语，只讲真正有用的洞察。</p>
+      <div class="topic-keywords">
+        <span class="kw">LLM 动态</span>
+        <span class="kw">Prompt 工程</span>
+        <span class="kw">模型对比</span>
+        <span class="kw">AI 工具</span>
+      </div>
+      <div class="topic-deco">🧠</div>
+    </div>
+    <div class="topic-card topic-card-2 reveal">
+      <span class="topic-icon">🌐</span>
+      <h3>科技动态</h3>
+      <p>关注互联网行业风向、创业生态与技术趋势。特别关注 AI 如何重塑招聘、组织与未来工作方式。</p>
+      <div class="topic-keywords">
+        <span class="kw">行业观察</span>
+        <span class="kw">AI × 职场</span>
+        <span class="kw">创业生态</span>
+        <span class="kw">趋势预判</span>
+      </div>
+      <div class="topic-deco">🌐</div>
+    </div>
+    <div class="topic-card topic-card-3 reveal">
+      <span class="topic-icon">🪷</span>
+      <h3>哲学人生</h3>
+      <p>在快节奏的互联网中慢下来。思考意识、自由意志、存在的意义，以及在 AI 时代如何做一个更完整的人。</p>
+      <div class="topic-keywords">
+        <span class="kw">人生思考</span>
+        <span class="kw">意识探索</span>
+        <span class="kw">存在主义</span>
+        <span class="kw">内在成长</span>
+      </div>
+      <div class="topic-deco">🪷</div>
+    </div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section class="blog" id="blog">
+  <div class="section-header reveal">
+    <span class="section-label">Recent Posts</span>
+    <h2 class="section-title">近期<em>文章</em></h2>
+  </div>
+  <div class="blog-grid reveal">
+
+    <div class="post-card featured">
+      <div class="post-thumb thumb-ai">🤖</div>
+      <div class="post-body">
+        <span class="post-cat">大模型前沿</span>
+        <h3 class="post-title">Claude 3.7 深度评测：它真的在「思考」了吗？</h3>
+        <p class="post-excerpt">当一个语言模型开始表现出类似反思和自我修正的行为，我们该如何理解它？作为一个每天评估人的 HR，我想用我的视角来审视这个问题……</p>
+        <div class="post-meta">
+          <span>2025年3月</span>
+          <span class="divider">·</span>
+          <span>8 分钟阅读</span>
+          <span class="divider">·</span>
+          <span>1.2k 阅读</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="post-card">
+      <div class="post-thumb thumb-tech">🌐</div>
+      <div class="post-body">
+        <span class="post-cat">科技动态</span>
+        <h3 class="post-title">2025 年大厂还在招人吗？AI 重塑招聘的真相</h3>
+        <p class="post-excerpt">在 AI 浪潮下，我们 HR 也在被重新定义……</p>
+        <div class="post-meta">
+          <span>2025年2月</span>
+          <span class="divider">·</span>
+          <span>5 分钟</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="post-card">
+      <div class="post-thumb thumb-phil">🪷</div>
+      <div class="post-body">
+        <span class="post-cat">哲学人生</span>
+        <h3 class="post-title">西西弗斯与 Prompt Engineer</h3>
+        <p class="post-excerpt">加缪说，我们必须想象西西弗斯是幸福的。那调试 Prompt 的工程师呢？</p>
+        <div class="post-meta">
+          <span>2025年1月</span>
+          <span class="divider">·</span>
+          <span>6 分钟</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="post-card">
+      <div class="post-thumb thumb-hr">👩‍💼</div>
+      <div class="post-body">
+        <span class="post-cat">HR 视角</span>
+        <h3 class="post-title">我用 AI 面试了 100 名候选人，然后……</h3>
+        <p class="post-excerpt">这是一个关于效率、温度与边界的真实实验记录。</p>
+        <div class="post-meta">
+          <span>2025年1月</span>
+          <span class="divider">·</span>
+          <span>7 分钟</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="post-card">
+      <div class="post-thumb thumb-life">✨</div>
+      <div class="post-body">
+        <span class="post-cat">大模型前沿</span>
+        <h3 class="post-title">MCP 协议：AI 的「神经系统」来了</h3>
+        <p class="post-excerpt">Model Context Protocol 将如何让 AI Agent 真正走进我们的工作流？</p>
+        <div class="post-meta">
+          <span>2024年12月</span>
+          <span class="divider">·</span>
+          <span>4 分钟</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="blog-cta reveal">
+    <a href="#" class="btn-primary">查看全部文章 →</a>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter" id="newsletter">
+  <div class="newsletter-inner reveal">
+    <div class="newsletter-emoji">💌</div>
+    <h2>不错过每一次思考</h2>
+    <p>每周一封信，带你穿越 AI 前沿与人生哲思。<br>订阅的人都说，这是他们最期待的周一。</p>
+    <form class="subscribe-form" onsubmit="handleSubscribe(event)">
+      <input type="email" placeholder="你的邮箱地址" required>
+      <button type="submit">订阅 ✦</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><span>Jessica</span> 的数字生命</div>
+  <ul class="footer-links">
+    <li><a href="#">关于</a></li>
+    <li><a href="#">文章</a></li>
+    <li><a href="#">微信</a></li>
+    <li><a href="#">LinkedIn</a></li>
+  </ul>
+  <span>© 2025 Jessica · 用心记录，用爱分享</span>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Subscribe
+  function handleSubscribe(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    btn.textContent = '已订阅 🎉';
+    btn.style.background = 'linear-gradient(135deg, #2ECC71, #27AE60)';
+    e.target.querySelector('input').value = '';
+    setTimeout(() => {
+      btn.textContent = '订阅 ✦';
+      btn.style.background = '';
+    }, 3000);
+  }
+
+  // Nav active state on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--coral)' : '';
+    });
+  });
+</script>
+</body>
+</html>
